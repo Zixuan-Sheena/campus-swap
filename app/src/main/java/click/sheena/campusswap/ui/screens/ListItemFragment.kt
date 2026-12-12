@@ -8,6 +8,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -331,15 +332,20 @@ class ListItemFragment : Fragment(R.layout.fragment_list_item) {
                     return@launch
                 }
 
-                showMessage(
-                    if (isEditing) {
+                isSaving = true
+                updateImageButtons()
+                AlertDialog.Builder(requireContext())
+                    .setMessage(if (isEditing) {
                         R.string.item_form_updated
                     } else {
                         R.string.item_form_published
+                    })
+                    .setCancelable(false)
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        isSaving = false
+                        if (!findNavController().popBackStack()) updateImageButtons()
                     }
-                )
-
-                findNavController().popBackStack()
+                    .show()
             }
         }
     }

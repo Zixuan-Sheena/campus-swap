@@ -7,6 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.widget.Toolbar
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Job
@@ -113,6 +114,23 @@ class ItemDetailFragment : Fragment(R.layout.fragment_item_detail) {
                     true
                 }
 
+                R.id.action_edit_item -> {
+                    item?.let { currentItem ->
+                        findNavController().navigate(
+                            R.id.listItemFragment,
+                            Bundle().apply {
+                                putString(ListItemFragment.ARG_ITEM_ID, currentItem.id)
+                            }
+                        )
+                    }
+                    true
+                }
+
+                R.id.action_withdraw_item -> {
+                    withdrawItem()
+                    true
+                }
+
                 else -> false
             }
         }
@@ -138,6 +156,10 @@ class ItemDetailFragment : Fragment(R.layout.fragment_item_detail) {
         favouriteAction.isVisible = currentUser != null && !isOwner
         editAction.isVisible = isOwner
         withdrawAction.isVisible = isOwner
+
+        editAction.isEnabled = isOwner && currentItem.isAvailable()
+        withdrawAction.isEnabled = isOwner && currentItem.isAvailable()
+        withdrawAction.isVisible = isOwner
     }
 
     private fun toggleFavourite(menu: Menu) {
@@ -154,6 +176,41 @@ class ItemDetailFragment : Fragment(R.layout.fragment_item_detail) {
                 R.string.item_removed_from_favourites
             }
             Toast.makeText(requireContext(), messageRes, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun withdrawItem() {
+        val currentItem = item ?: return
+        val currentUserId = UserSession.getCurrentUser()?.id ?: return
+
+        if (actionJob?.isActive == true) return
+
+        actionJob = viewLifecycleOwner.lifecycleScope.launch {
+            val updatedItem = ItemRepository.withdrawItem(
+                itemId = currentItem.id,
+                userId = currentUserId
+            )
+
+            if (updatedItem == null) {
+                Toast.makeText(
+                    requireContext(),
+                    R.string.item_withdraw_failed,
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@launch
+            }
+
+            item = updatedItem
+
+            val toolbar = view?.findViewById<Toolbar>(R.id.detailToolbar)
+            if (toolbar != null) {
+                updateToolbarActions(toolbar.menu)
+            }
+
+            AlertDialog.Builder(requireContext())
+                .setMessage(R.string.item_withdrawn)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
         }
     }
 

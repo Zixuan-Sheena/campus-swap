@@ -10,13 +10,11 @@
 
     <item
         android:id="@+id/action_edit_item"
-        android:enabled="false"
         android:title="@string/edit_item"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_withdraw_item"
-        android:enabled="false"
         android:title="@string/withdraw_item"
         app:showAsAction="never" />
 
