@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import click.sheena.campusswap.R
 import click.sheena.campusswap.data.ConversationRepository
+import click.sheena.campusswap.data.ExchangeRepository
 import click.sheena.campusswap.data.ItemImageStorage
 import click.sheena.campusswap.data.MessageRepository
 import click.sheena.campusswap.data.ProposalRepository
@@ -132,10 +133,20 @@ class ChatDetailFragment : Fragment(R.layout.fragment_chat_detail) {
             messages = emptyList(),
             currentUserId = currentUserId,
             onProposalClick = { proposalId ->
-                findNavController().navigate(
-                    R.id.proposalFragment,
-                    Bundle().apply { putString(ProposalFragment.ARG_PROPOSAL_ID, proposalId) }
-                )
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val exchange = ExchangeRepository.getForProposal(proposalId)
+                    if (exchange != null) {
+                        findNavController().navigate(
+                            R.id.exchangeDetailFragment,
+                            Bundle().apply { putString(ExchangeDetailFragment.ARG_EXCHANGE_ID, exchange.id) }
+                        )
+                    } else {
+                        findNavController().navigate(
+                            R.id.proposalFragment,
+                            Bundle().apply { putString(ProposalFragment.ARG_PROPOSAL_ID, proposalId) }
+                        )
+                    }
+                }
             }
         )
 
@@ -268,5 +279,10 @@ class ChatDetailFragment : Fragment(R.layout.fragment_chat_detail) {
         messageAdapter = null
 
         super.onDestroyView()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (conversationId != null) viewLifecycleOwner.lifecycleScope.launch { refreshMessages() }
     }
 }

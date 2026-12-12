@@ -31,6 +31,18 @@ class ProposalFragment : Fragment(R.layout.fragment_proposal) {
         const val ARG_PROPOSAL_ID = "proposalId"
     }
 
+    override fun onResume() {
+        super.onResume()
+        val root = view ?: return
+        val proposalId = arguments?.getString(ARG_PROPOSAL_ID) ?: return
+        val userId = UserSession.getCurrentUser()?.id ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            ProposalRepository.getById(proposalId)?.let { proposal ->
+                if (userId in listOf(proposal.proposerId, proposal.receiverId)) showActions(root, proposal, userId)
+            }
+        }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         view.findViewById<Toolbar>(R.id.proposalToolbar).setNavigationOnClickListener {
@@ -81,7 +93,22 @@ class ProposalFragment : Fragment(R.layout.fragment_proposal) {
         val isReceiver = userId == proposal.receiverId
         view.findViewById<MaterialButton>(R.id.proposalAccept).apply {
             isVisible = isPending && isReceiver
-            setOnClickListener { showNotImplemented() }
+            setOnClickListener {
+                isEnabled = false
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val exchange = ProposalRepository.accept(proposal.id, userId)
+                    if (exchange != null) {
+                        findNavController().navigate(
+                            R.id.exchangeDetailFragment,
+                            Bundle().apply { putString(ExchangeDetailFragment.ARG_EXCHANGE_ID, exchange.id) }
+                        )
+                    } else {
+                        ProposalRepository.getById(proposal.id)?.let { showActions(view, it, userId) }
+                        Toast.makeText(requireContext(), R.string.proposal_accept_failed, Toast.LENGTH_SHORT).show()
+                        isEnabled = true
+                    }
+                }
+            }
         }
         view.findViewById<MaterialButton>(R.id.proposalEdit).apply {
             setText(when {
@@ -108,7 +135,4 @@ class ProposalFragment : Fragment(R.layout.fragment_proposal) {
         }
     }
 
-    private fun showNotImplemented() {
-        Toast.makeText(requireContext(), R.string.proposal_not_implemented, Toast.LENGTH_SHORT).show()
-    }
 }

@@ -72,6 +72,12 @@ class ItemDetailFragment : Fragment(R.layout.fragment_item_detail) {
         wanted.text = item.wantedDescription
         description.text = item.description
         ownerText.text = getString(R.string.item_owner, ownerName)
+        view.findViewById<View>(R.id.viewOwnerButton).setOnClickListener {
+            findNavController().navigate(
+                R.id.userItemsFragment,
+                Bundle().apply { putString(UserItemsFragment.ARG_USER_ID, item.ownerId) }
+            )
+        }
         updatedAtText.text = getString(R.string.item_created_at, uploadedAt)
     }
 
@@ -107,26 +113,6 @@ class ItemDetailFragment : Fragment(R.layout.fragment_item_detail) {
                     true
                 }
 
-                R.id.action_edit_item -> {
-                    item?.let { currentItem ->
-                        findNavController().navigate(
-                            R.id.listItemFragment,
-                            Bundle().apply {
-                                putString(
-                                    ListItemFragment.ARG_ITEM_ID,
-                                    currentItem.id
-                                )
-                            }
-                        )
-                    }
-                    true
-                }
-
-                R.id.action_withdraw_item -> {
-                    withdrawItem()
-                    true
-                }
-
                 else -> false
             }
         }
@@ -150,15 +136,14 @@ class ItemDetailFragment : Fragment(R.layout.fragment_item_detail) {
         menu.findItem(R.id.action_propose_exchange).isVisible =
             currentUser != null && !isOwner && currentItem.isAvailable()
         favouriteAction.isVisible = currentUser != null && !isOwner
-        val canEdit = isOwner && currentItem.isAvailable()
-        editAction.isVisible = canEdit
-        withdrawAction.isVisible = canEdit
+        editAction.isVisible = isOwner
+        withdrawAction.isVisible = isOwner
     }
 
     private fun toggleFavourite(menu: Menu) {
         val currentItem = item ?: return
         val currentUserId = UserSession.getCurrentUser()?.id ?: return
-        if (actionJob?.isActive == true) return
+        if (currentUserId == currentItem.ownerId || actionJob?.isActive == true) return
 
         actionJob = viewLifecycleOwner.lifecycleScope.launch {
             val isFavourite = FavouriteRepository.toggleFavourite(currentUserId, currentItem.id)
@@ -181,39 +166,6 @@ class ItemDetailFragment : Fragment(R.layout.fragment_item_detail) {
         } else {
             favouriteItem.setIcon(R.drawable.ic_favorite_border)
             favouriteItem.setTitle(R.string.add_favourite)
-        }
-    }
-
-    private fun withdrawItem() {
-        val currentItem = item ?: return
-        val currentUserId = UserSession.getCurrentUser()?.id ?: return
-
-        if (actionJob?.isActive == true) return
-
-        actionJob = viewLifecycleOwner.lifecycleScope.launch {
-            val updatedItem = ItemRepository.withdrawItem(
-                itemId = currentItem.id,
-                userId = currentUserId
-            )
-
-            if (updatedItem == null) {
-                Toast.makeText(
-                    requireContext(),
-                    R.string.item_withdraw_failed,
-                    Toast.LENGTH_SHORT
-                ).show()
-                return@launch
-            }
-
-            item = updatedItem
-
-            Toast.makeText(
-                requireContext(),
-                R.string.item_withdrawn,
-                Toast.LENGTH_SHORT
-            ).show()
-
-            findNavController().navigateUp()
         }
     }
 

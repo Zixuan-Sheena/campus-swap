@@ -101,4 +101,16 @@
     <string name="proposal_item_reserved">Reserved</string>
     <string name="proposal_item_exchanged">Exchanged</string>
     <string name="proposal_item_withdrawn">Withdrawn</string>
+    <string name="user_view_profile">View profile</string>
+    <string name="user_profile">User profile</string>
+    <string name="user_start_chat">Start a conversation</string>
+    <string name="proposal_accept_failed">This proposal can no longer be accepted.</string>
+    <string name="exchange_title">Exchange details</string>
+    <string name="exchange_awaiting">Awaiting handover</string>
+    <string name="exchange_completed">Exchange completed</string>
+    <string name="exchange_cancelled">Exchange cancelled</string>
+    <string name="exchange_confirm">Confirm handover</string>
+    <string name="exchange_confirmed">Confirmed</string>
+    <string name="exchange_cancel">Cancel exchange</string>
+    <string name="exchange_action_failed">This exchange could not be updated.</string>
 </resources>

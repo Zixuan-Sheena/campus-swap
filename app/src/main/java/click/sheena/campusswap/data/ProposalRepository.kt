@@ -8,6 +8,8 @@ import click.sheena.campusswap.model.Conversation
 import click.sheena.campusswap.model.Item
 import click.sheena.campusswap.model.Message
 import click.sheena.campusswap.model.MessageType
+import click.sheena.campusswap.model.Exchange
+import click.sheena.campusswap.model.ItemStatus
 
 object ProposalRepository {
     suspend fun getById(proposalId: String): Proposal? =
@@ -24,6 +26,40 @@ object ProposalRepository {
 
     suspend fun getPending(conversationId: String): Proposal? =
         CampusSwapDatabase.ready().proposals().getPending(conversationId)
+
+    suspend fun accept(proposalId: String, userId: String): Exchange? {
+        val database = CampusSwapDatabase.ready()
+        return database.withTransaction {
+            val proposal = database.proposals().getById(proposalId) ?: return@withTransaction null
+            if (proposal.status != ProposalStatus.PENDING || proposal.receiverId != userId) return@withTransaction null
+            val conversation = database.conversations().getById(proposal.conversationId)
+            val entries = database.proposalItems().getForProposal(proposalId)
+            val ids = entries.map { it.itemId }
+            val items = if (ids.isEmpty()) emptyList() else database.items().getByIds(ids)
+            val valid = conversation != null &&
+                setOf(conversation.userLowId, conversation.userHighId) == setOf(proposal.proposerId, proposal.receiverId) &&
+                database.proposals().getLatest(proposal.conversationId)?.id == proposalId &&
+                database.exchanges().getAwaitingHandover(proposal.conversationId) == null &&
+                entries.any { it.ownerIdSnapshot == proposal.proposerId } &&
+                entries.any { it.ownerIdSnapshot == proposal.receiverId } &&
+                entries.all { it.ownerIdSnapshot in setOf(proposal.proposerId, proposal.receiverId) } &&
+                items.size == entries.size && entries.all { entry ->
+                    items.any { it.id == entry.itemId && it.ownerId == entry.ownerIdSnapshot &&
+                        it.revision == entry.itemRevision && it.isAvailable() }
+                }
+            if (!valid) {
+                database.proposals().updateStatus(proposalId, ProposalStatus.INVALIDATED)
+                return@withTransaction null
+            }
+            val now = System.currentTimeMillis()
+            val exchange = Exchange(conversationId = proposal.conversationId, proposalId = proposal.id, createdAt = now)
+            database.proposals().updateStatus(proposalId, ProposalStatus.ACCEPTED)
+            database.exchanges().insert(exchange)
+            database.items().updateStatus(ids, ItemStatus.RESERVED, now)
+            database.proposals().invalidateForItems(ids, proposalId)
+            exchange
+        }
+    }
 
     suspend fun send(
         senderId: String,

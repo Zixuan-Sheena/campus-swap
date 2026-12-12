@@ -64,6 +64,20 @@
         android:label="@string/profile_my_items" />
 
     <fragment
+        android:id="@+id/userItemsFragment"
+        android:name="click.sheena.campusswap.ui.screens.UserItemsFragment"
+        android:label="@string/user_profile">
+        <argument android:name="userId" app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/exchangeDetailFragment"
+        android:name="click.sheena.campusswap.ui.screens.ExchangeDetailFragment"
+        android:label="@string/exchange_title">
+        <argument android:name="exchangeId" app:argType="string" />
+    </fragment>
+
+    <fragment
         android:id="@+id/myFavouritesFragment"
         android:name="click.sheena.campusswap.ui.screens.MyFavouritesFragment"
         android:label="@string/profile_my_favourites" />
