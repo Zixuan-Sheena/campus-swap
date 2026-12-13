@@ -16,7 +16,7 @@ CS4415 - Mobile Applications Design
 
 ## App overview
 
-CampusSwap is an Android prototype for university students to exchange second-hand items such as textbooks, stationery and household goods. It was developed for CS4415 Mobile Applications Design by Xiaoruikang Ding (123115939) and Zixuan Liu (123107277).
+CampusSwap is an Android prototype for university students to exchange second-hand items such as textbooks, stationery and household goods.
 
 ## How to run
 
