@@ -16,27 +16,7 @@ CS4415 - Mobile Applications Design
 
 ## App overview
 
-CampusSwap is a university course project: an Android app for college students to exchange second-hand items on campus. Users can post items, browse and favourite items, negotiate exchange proposals through chat, and after a proposal is accepted, arrange an offline handover and confirm completion by both sides.
-
-### Problem Background
-
-When courses end, students move dormitories, or graduate, they may have items they no longer use but which still have value, such as textbooks, stationery and daily necessities. At the same time, other students may need these items and be willing to exchange their own unused items.
-
-If exchanges are organised through group chats, item information is easily buried by later messages. Users also need repeated communication to confirm what the other side wants, whether the item is still available, and the handover time and place. When the same item is involved in several negotiations at the same time, the exchange conditions may become inconsistent, or the same exchange may be agreed more than once.
-
-CampusSwap addresses these scenarios by providing a central place to display items, negotiate proposals and confirm handovers.
-
-### Target Users
-
-The main target users are college students who want to exchange second-hand items on campus. A user can both post their own items and browse other people's items.
-
-Typical scenarios include:
-
-- After a semester ends, a student wants to exchange textbooks they no longer need for books needed in the next semester.
-- Before moving dormitory, a student wants to exchange unused daily items to classmates who need them.
-- A student browses campus items and proposes an exchange using one or more of their own items.
-
-The project assumes that users have basic Android phone skills and are willing to arrange the offline handover on campus themselves. The app does not handle payment, delivery or dispute resolution.
+CampusSwap is an Android prototype for university students to exchange second-hand items such as textbooks, stationery and household goods. It was developed for CS4415 Mobile Applications Design by Xiaoruikang Ding (123115939) and Zixuan Liu (123107277).
 
 ## How to run
 
