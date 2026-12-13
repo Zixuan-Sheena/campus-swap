@@ -155,6 +155,17 @@ State and lifecycle: screens query Room again when they are created, and UI stat
 - **Temporary state after rotation/process restart is not fully restored**: the selected image when posting or editing an item, the item selection and time/place in proposal editing, etc. only exist in Fragment memory. After screen rotation or process death, they need to be selected or filled again.
 - **Image files are not cleaned up**: after a user-selected image is copied to `filesDir/item_images`, old files are not deleted when the image is replaced or the item is withdrawn. The database only stores the path, so old files continue to take up storage space.
 
+### Use of AI
+
+Generative AI was used as a supplementary tool during the development and documentation of this project for the following purposes:
+
+- Explaining Android APIs and their usage.
+- Explaining compilation and runtime errors to assist with debugging.
+- Providing suggestions and comparisons of potential technical solutions.
+- Assisting with the translation and linguistic refinement of the report, which was originally written independently in Chinese.
+
+The XML layouts, application structure, and core application logic were designed and implemented independently by the author. All technical decisions were made by the author, and the author takes full responsibility for the submitted code and documentation.
+
 ### Features Not Included in the First Version
 
 The following features are listed as future improvements:
